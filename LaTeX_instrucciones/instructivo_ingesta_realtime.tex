@@ -1,0 +1,596 @@
+\documentclass[12pt, a4paper]{article}
+
+% ─── Paquetes ───────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% \usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\usepackage{parskip}
+
+% ─── Traducciones manuales ───────────────────────────────────────────────────
+\renewcommand{\contentsname}{Índice}
+\renewcommand{\figurename}{Figura}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\lstlistingname}{Código}
+\renewcommand{\today}{\number\day~de \ifcase\month\or enero\or febrero\or marzo\or abril\or mayo\or junio\or julio\or agosto\or septiembre\or octubre\or noviembre\or diciembre\fi~de \number\year}
+
+% ─── Geometría ───────────────────────────────────────────────────────────────
+\geometry{
+  top=2.5cm,
+  bottom=2.5cm,
+  left=3cm,
+  right=2.5cm
+}
+
+% ─── Colores corporativos ────────────────────────────────────────────────────
+\definecolor{primary}{RGB}{26, 90, 160}
+\definecolor{accent}{RGB}{0, 150, 136}
+\definecolor{lightgray}{RGB}{245, 245, 245}
+\definecolor{codebg}{RGB}{30, 30, 30}
+\definecolor{codetext}{RGB}{220, 220, 220}
+\definecolor{warningbg}{RGB}{255, 248, 220}
+\definecolor{warningborder}{RGB}{200, 150, 0}
+\definecolor{codecomment}{RGB}{106, 153, 85}
+\definecolor{codekeyword}{RGB}{86, 156, 214}
+\definecolor{codestring}{RGB}{206, 145, 120}
+
+% ─── Hipervínculos ───────────────────────────────────────────────────────────
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=accent,
+  citecolor=primary,
+  pdftitle={Instructivo: Ingesta de Datos en Tiempo Real},
+  pdfauthor={Prof. Jorge Anais Vilchez - Duoc UC},
+  pdfsubject={Streaming Pipeline con GCP}
+}
+
+% ─── Encabezados y pies de página ────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{primary}\textbf{Instructivo — Ingesta de Datos en Tiempo Real}}
+\fancyhead[R]{\small\color{primary}Evaluación 3}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ─── Estilos de sección ───────────────────────────────────────────────────────
+\titleformat{\section}
+  {\large\bfseries\color{primary}}
+  {\thesection.}{0.6em}{}
+  [{\color{lightgray}\titlerule[0.2pt]\vspace{2pt}}]
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{accent}}
+  {\thesubsection.}{0.5em}{}
+
+\titlespacing{\section}{0pt}{18pt}{8pt}
+\titlespacing{\subsection}{0pt}{10pt}{4pt}
+
+% ─── Estilo de código ────────────────────────────────────────────────────────
+\lstset{
+  backgroundcolor=\color{codebg},
+  basicstyle=\small\ttfamily\color{codetext},
+  commentstyle=\color{codecomment}\itshape,
+  keywordstyle=\color{codekeyword}\bfseries,
+  stringstyle=\color{codestring},
+  breaklines=true,
+  breakatwhitespace=true,
+  frame=single,
+  framesep=4pt,
+  rulecolor=\color{primary},
+  tabsize=4,
+  showstringspaces=false,
+  captionpos=b,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  xleftmargin=14pt
+}
+
+% ─── Cajas informativas ──────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+
+\newtcolorbox{notebox}{
+  colback=lightgray,
+  colframe=primary,
+  fonttitle=\bfseries,
+  title=Nota,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  breakable
+}
+
+\newtcolorbox{warningbox}{
+  colback=warningbg,
+  colframe=warningborder,
+  fonttitle=\bfseries,
+  title=Atención,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  breakable
+}
+
+% ─── Listas personalizadas ───────────────────────────────────────────────────
+\setlist[enumerate,1]{
+  label=\textbf{\arabic*.},
+  leftmargin=1.6em,
+  itemsep=4pt,
+  parsep=0pt
+}
+
+\setlist[itemize,1]{
+  label=\textcolor{accent}{\textbullet},
+  leftmargin=1.4em,
+  itemsep=2pt,
+  parsep=0pt
+}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ─── Portada ─────────────────────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+
+  {\color{primary}\rule{\linewidth}{1.5pt}}\vspace{6pt}
+  {\color{primary}\rule{\linewidth}{0.4pt}}
+
+  \vspace{1.2cm}
+  {\Huge\bfseries\color{primary} Instructivo\par}
+  \vspace{0.5cm}
+  {\LARGE\bfseries Ingesta de Datos en Tiempo Real\par}
+  \vspace{0.4cm}
+  {\large\color{accent} Evaluación Sumativa 3\par}
+  \vspace{0.8cm}
+  {\large\color{primary} Prof. Jorge Anais Vilchez\par}
+  {\normalsize\color{primary} Curso AVY1101 BigData\par}
+  {\normalsize\color{primary} Escuela de Informática y Telecomunicaciones\par}
+  {\normalsize\color{primary} Duoc UC\par}
+
+  \vspace{1.2cm}
+  {\color{primary}\rule{\linewidth}{0.4pt}}\vspace{4pt}
+  {\color{primary}\rule{\linewidth}{1.5pt}}
+
+  \vspace{1.5cm}
+  \begin{tcolorbox}[colback=lightgray, colframe=primary, width=0.85\linewidth]
+    \centering\small
+    \textbf{Tecnologías involucradas:}\\[4pt]
+    Google Cloud Pub/Sub \quad|\quad Cloud Run (Cloud Functions)\\
+    Dataflow \quad|\quad BigQuery \quad|\quad Data Studio
+  \end{tcolorbox}
+
+  \vfill
+  {\small\color{gray} \today}
+\end{titlepage}
+
+% ─── Tabla de contenidos ─────────────────────────────────────────────────────
+\tableofcontents
+\newpage
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Introducción}
+
+El presente instructivo describe, de manera sistemática y detallada, los pasos necesarios para implementar un pipeline de ingesta de datos en modo \textit{streaming} sobre la plataforma Google Cloud Platform (GCP). La arquitectura propuesta integra los servicios de \textbf{Pub/Sub}, \textbf{Cloud Run} (funciones HTTP), \textbf{Dataflow} y \textbf{BigQuery}, permitiendo la recepción, transformación y almacenamiento de datos en tiempo real provenientes de una fuente externa mediante Webhook.
+
+El flujo general de la solución se resume en las siguientes etapas:
+
+\begin{enumerate}
+  \item Creación del tópico y suscripción en \textbf{Pub/Sub}.
+  \item Implementación de una \textbf{Cloud Function} que actúa como Webhook receptor.
+  \item Definición de la tabla de destino en \textbf{BigQuery}.
+  \item Configuración del pipeline de transferencia continua con \textbf{Dataflow}.
+  \item Verificación de los datos y visualización mediante \textbf{Data Studio}.
+\end{enumerate}
+
+\begin{notebox}
+Se recomienda realizar todas las configuraciones dentro de un mismo proyecto de GCP y en la misma región geográfica (preferentemente \texttt{us-central1}) para evitar problemas de latencia y permisos entre servicios.
+\end{notebox}
+
+\newpage
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Fase 1: Configuración del Tópico en Pub/Sub}
+
+Google Cloud Pub/Sub es el servicio de mensajería asíncrona que actuará como intermediario entre el Webhook receptor y el pipeline de procesamiento. En esta fase se crea el tópico que recibirá los mensajes y la suscripción a través de la cual Dataflow los consumirá.
+
+\begin{enumerate}
+  \item Inicie sesión en la \textbf{Consola de Google Cloud} (\url{https://console.cloud.google.com}) y seleccione el proyecto de trabajo correspondiente.
+
+  \item En el menú de navegación lateral, diríjase a \textbf{Pub/Sub} y seleccione la opción \textbf{Topics}.
+
+  \item Haga clic en el botón \textbf{Create Topic}.
+
+  \item En el campo \textbf{Topic ID}, ingrese el identificador \texttt{registros}.
+
+  \item Deje habilitada la opción \emph{"Add a default subscription"}, de modo que el sistema cree automáticamente la suscripción asociada bajo el nombre \texttt{registros-sub}.
+
+  \item Haga clic en \textbf{Create} para confirmar.
+\end{enumerate}
+
+\begin{figure}[hbt!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/fase1_1.png}
+  \caption{Creación del Tópico en Pub/Sub.}
+\end{figure}
+
+\begin{notebox}
+Al finalizar este paso, dispondrá de los siguientes recursos:\\
+\textbf{Tópico:} \texttt{projects/\textless PROJECT\_ID\textgreater/topics/registros}\\
+\textbf{Suscripción:} \texttt{projects/\textless PROJECT\_ID\textgreater/subscriptions/registros-sub}
+\end{notebox}
+
+\newpage
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Fase 2: Creación de la Cloud Function (Webhook)}
+
+En esta fase se implementa la función HTTP que recibirá las solicitudes POST desde la plataforma proveedora de datos y publicará cada registro en el tópico Pub/Sub creado en la fase anterior.
+
+\subsection{Configuración general de la función}
+
+\begin{enumerate}
+  \item En el menú de navegación, diríjase a \textbf{Cloud Run}, luego services, y seleccione la opción \textbf{Write a function}.
+
+  \item Complete los parámetros iniciales de acuerdo con la siguiente tabla:
+
+  \vspace{6pt}
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Parámetro} & \textbf{Valor recomendado} \\
+    \midrule
+    Nombre de la función    & \texttt{webhookpubsub} \\
+    Región                  & \texttt{us-central1} (Según disponibilidad) \\
+    Entorno de ejecución    & Python 3.10 \\
+    Autenticación           & Permitir invocaciones no autenticadas \\
+    Ingress                 & All (todo el tráfico) \\
+    Timeout                 & 3\,600 segundos \\
+    Puerto                  & 8080 \\
+    Memoria asignada        & 512 MB \\
+    Generación              & Primera generación \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{6pt}
+
+  \item Haga clic en \textbf{Create} para luego acceder al editor de código.
+\end{enumerate}
+
+\begin{figure}[hbt!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/fase2_1.png}
+  \caption{Configuración general de la función.}
+\end{figure}
+
+\subsection{Configuración del código fuente}
+
+\begin{enumerate}
+  \item Establezca el \textbf{Entry point} (Punto de entrada) con el valor \texttt{main}.
+
+  \item En el archivo \texttt{main.py}, reemplace el contenido predeterminado por el siguiente código, el cual procesa tanto registros individuales (objetos JSON) como listas de registros:
+
+\begin{lstlisting}[language=Python, caption={Código fuente del Webhook — \texttt{main.py}}]
+from google.cloud import pubsub_v1 
+import json 
+
+# Inicializa el cliente de Pub/Sub una vez 
+
+publisher = pubsub_v1.PublisherClient() 
+project_id = "annular-garden-459401-d7" 
+topic_id = "registros" 
+topic_path = publisher.topic_path(project_id, topic_id) 
+def main(request): 
+    try: 
+        # Obtener el JSON desde el body del request 
+        data = request.get_json() 
+        if not data: 
+            return "Solicitud sin JSON valido", 400 
+        
+        # Convertir a bytes para Pub/Sub 
+        message_bytes = json.dumps(data).encode("utf-8") 
+        
+        # Publicar mensaje en Pub/Sub 
+        # Si es un array, publicar cada uno individualmente 
+        if isinstance(data, list): 
+            for item in data: 
+                message_bytes = json.dumps(item).encode("utf-8") 
+                future = publisher.publish(topic_path, message_bytes) 
+                future.result() # Esperar a que se complete la publicacion 
+        else: 
+            message_bytes = json.dumps(data).encode("utf-8") 
+            future = publisher.publish(topic_path, message_bytes) 
+            future.result() 
+        return "Completado", 200 
+    
+    except Exception as e: 
+        return f"Error al procesar la solicitud: {e}", 500
+\end{lstlisting}
+
+
+  \item En el archivo \texttt{requirements.txt}, declare las siguientes dependencias:
+
+\begin{lstlisting}[language={}, caption={Dependencias — \texttt{requirements.txt}}]
+google-cloud-pubsub 
+functions-framework 
+google-cloud-bigquery
+\end{lstlisting}
+\end{enumerate}
+
+\begin{figure}[hbt!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/fase2_2.png}
+  \caption{Configuración del código fuente.}
+\end{figure}
+
+\subsection{Configuración de permisos IAM}
+
+\begin{warningbox}
+Antes de desplegar la función es imprescindible asignar los permisos necesarios; de lo contrario, la función no podrá publicar mensajes en Pub/Sub y devolverá errores de autorización.
+\end{warningbox}
+
+\begin{enumerate}
+  \item Abra otra pestaña, y diríjase a \textbf{IAM \& Admin} $\rightarrow$ \textbf{IAM} en la consola de GCP.
+
+  \item Localice la cuenta de servicio predeterminada de Cloud Run, con el formato:
+  
+  \texttt{\textless PROJECT\_NUMBER\textgreater-compute@developer.gserviceaccount.com}.
+
+  \item Haga clic en el ícono de edición y agregue el rol \textbf{Pub/Sub Publisher}.
+
+  \item Verifique que el miembro \texttt{allUsers} cuente con el rol \texttt{roles/run.invoker} para permitir invocaciones HTTP no autenticadas. Opcionalmente, puede agregar este comando en la SHELL:
+
+\begin{lstlisting}[language=bash]
+gcloud run services add-iam-policy-binding webhookpubsub \
+--region=europe-west4 \
+--member="allUsers" \
+--role="roles/run.invoker" 
+\end{lstlisting}
+
+  \item Guarde los cambios.
+\end{enumerate}
+
+\begin{figure}[hbt!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/fase2_3.png}
+  \caption{Configuración de permisos IAM.}
+\end{figure}
+
+\subsection{Despliegue y registro del Webhook}
+
+\begin{enumerate}
+  \item Haga clic en \textbf{Save and redeploy} (Guardar y volver a desplegar). El proceso puede tardar algunos minutos.
+
+  \item Una vez completado el despliegue, copie la \textbf{URL del servicio} que se genera en la vista de detalle de la función.
+
+  \item Ingrese a la plataforma proveedora de datos (\url{https://bdrealtimeescuelait.duoc.cl/}) con sus credenciales institucionales y registre la URL copiada en el campo correspondiente. A partir de ese momento, el servidor comenzará a enviar datos hacia el Webhook de forma continua.
+\end{enumerate}
+
+\begin{figure}[hbt!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/fase2_4.png}
+  \caption{Despliegue y registro del Webhook.}
+\end{figure}
+
+\subsection{Verificación de recepción de mensajes en Pub/Sub}
+
+Para confirmar que el Webhook está procesando y enviando correctamente la información, puede revisar los mensajes directamente en la suscripción:
+
+\begin{enumerate}
+  \item En la consola de GCP, diríjase a \textbf{Pub/Sub} $\rightarrow$ \textbf{Subscriptions} (Suscripciones).
+  \item Haga clic sobre la suscripción creada por defecto anteriormente (\texttt{registros-sub}).
+  \item Navegue hasta la pestaña \textbf{Messages} (Mensajes).
+  \item Haga clic en el botón \textbf{PULL} (Extraer) para visualizar los registros que están ingresando al sistema.
+\end{enumerate}
+
+\begin{figure}[hbt!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/fase2_5.png}
+  \caption{Ejemplo de mensajes recibidos en la suscripción registros-sub.}
+\end{figure}
+
+\newpage
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Fase 3: Creación de la Tabla de Destino en BigQuery}
+
+BigQuery es el servicio de almacenamiento y análisis de datos a gran escala de GCP. En esta fase se define la estructura de la tabla que recibirá los registros procesados por el pipeline.
+
+\begin{enumerate}
+  \item Diríjase al servicio \textbf{BigQuery} desde el menú de navegación de la consola de GCP.
+
+  \item En el panel lateral, seleccione su proyecto y haga clic en los tres puntos del menú contextual. Elija \textbf{Create dataset}.
+
+  \item Complete los campos del dataset con los siguientes valores:
+
+  \vspace{6pt}
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Parámetro}    & \textbf{Valor} \\
+    \midrule
+    Dataset ID            & \texttt{DatosRealTime} \\
+    Data location         & Multi-región (\texttt{US}) \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{6pt}
+
+  \item Haga clic en \textbf{Create Dataset}.
+
+  \item Dentro del dataset recién creado, haga clic en \textbf{Create Table} y seleccione la opción \textbf{Empty table} en el campo \emph{"Create table from"}.
+
+  \item Asigne el nombre \texttt{DatosTR} a la tabla.
+
+  \item En la sección \textbf{Schema}, active el modo \emph{"Edit as text"} e ingrese la estructura de campos correspondiente a los datos que se recibirán. A continuación se muestra un esquema de ejemplo:
+
+\begin{lstlisting}[language={}, caption={Esquema de ejemplo para la tabla \texttt{DatosTR}}]
+[
+  {"name": "id",          "type": "STRING",    "mode": "NULLABLE"},
+  {"name": "timestamp",   "type": "TIMESTAMP", "mode": "NULLABLE"},
+  {"name": "nombre",      "type": "STRING",    "mode": "NULLABLE"},
+  {"name": "genero",      "type": "STRING",    "mode": "NULLABLE"},
+  {"name": "producto",    "type": "STRING",    "mode": "NULLABLE"},
+  {"name": "forma_pago",  "type": "STRING",    "mode": "NULLABLE"},
+  {"name": "monto",       "type": "FLOAT",     "mode": "NULLABLE"}
+]
+\end{lstlisting}
+
+  \begin{warningbox}
+  El esquema debe coincidir exactamente con la estructura del JSON que publica el Webhook. Si existe alguna discrepancia en los nombres o tipos de campos, Dataflow descartará los registros y los enviará a la cola de errores.
+  \end{warningbox}
+
+  \item Haga clic en \textbf{Create Table} para confirmar.
+\end{enumerate}
+
+\newpage
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Fase 4: Configuración del Pipeline con Dataflow}
+
+Dataflow es el servicio de procesamiento de datos basado en Apache Beam. En esta fase se configura el job que extraerá los mensajes de Pub/Sub, los transformará al formato requerido y los insertará en BigQuery de forma continua.
+
+\begin{enumerate}
+  \item Diríjase al servicio \textbf{Dataflow} desde el menú de navegación de la consola de GCP.
+
+  \item Haga clic en \textbf{Create Job From Template} (Crear trabajo desde una plantilla).
+
+  \item Complete los parámetros del job con los valores indicados a continuación:
+
+  \vspace{6pt}
+  \begin{center}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Parámetro}              & \textbf{Valor} \\
+    \midrule
+    Job name                        & \texttt{transferBigQuery} \\
+    Region                          & \texttt{us-central1} \\
+    Dataflow template               & Pub/Sub Subscription to BigQuery \\
+    BigQuery output table           & \texttt{PROYECTO:DatosRealTime.DatosTR} \\
+    Pub/Sub input subscription      & \texttt{projects/.../subscriptions/registros-sub} \\
+    Temporary location              & \texttt{gs://TU-BUCKET/temp} \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{6pt}
+
+  \item Haga clic en \textbf{Run Job} (Ejecutar trabajo).
+
+  \item Aguarde entre \textbf{2 y 15 minutos} para que el job inicialice completamente y cambie su estado a \textbf{Running} (En ejecución).
+\end{enumerate}
+
+\begin{figure}[hbt!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/fase4_1.png}
+  \caption{Job de Dataflow ejecutándose en la consola de GCP.}
+\end{figure}
+
+\begin{notebox}
+El bucket de Cloud Storage indicado en el campo \emph{Temporary location} debe existir previamente y la cuenta de servicio de Dataflow debe contar con permisos de lectura y escritura sobre dicho bucket (\texttt{roles/storage.objectAdmin}).
+\end{notebox}
+
+\newpage
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Fase 5: Verificación y Visualización de los Datos}
+
+Una vez que el pipeline se encuentra en ejecución, es posible verificar la correcta llegada de los datos y construir tableros de análisis en tiempo real.
+
+\subsection{Consulta de datos en BigQuery}
+
+\begin{enumerate}
+  \item Regrese al servicio \textbf{BigQuery} y abra el editor de consultas SQL.
+
+  \item Ejecute la siguiente consulta para visualizar los registros almacenados:
+
+\begin{lstlisting}[language=SQL, caption={Consulta de verificación}]
+SELECT *
+FROM `PROYECTO.DatosRealTime.DatosTR`
+ORDER BY timestamp DESC
+LIMIT 1000;
+\end{lstlisting}
+
+  \item Observe que los resultados se actualizan en bloques aproximadamente \textbf{cada 2 minutos}, correspondiendo a la frecuencia de entrega del pipeline.
+\end{enumerate}
+
+\begin{figure}[hbt!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/fase5_1.png}
+  \caption{Resultados de la consulta en BigQuery y acceso a Data Studio.}
+\end{figure}
+
+\subsection{Visualización con Data Studio}
+
+\begin{enumerate}
+  \item Una vez obtenidos resultados en la consulta anterior, haga clic en el botón \textbf{Explore with Data Studio}, disponible en la pestaña de resultados de BigQuery.
+
+  \item Se abrirá Data Studio con la tabla ya conectada como fuente de datos. Desde allí podrá crear visualizaciones tales como:
+
+  \begin{itemize}
+    \item \textbf{KPIs} con métricas acumuladas (total de transacciones, monto total, entre otras).
+    \item \textbf{Gráficos de barras} comparativos por categoría de producto.
+    \item \textbf{Gráficos circulares} para la distribución por género o forma de pago.
+    \item \textbf{Series de tiempo} para analizar el volumen de registros recibidos.
+  \end{itemize}
+
+  \item Los datos del tablero se actualizarán automáticamente conforme Dataflow continúe insertando registros en BigQuery.
+\end{enumerate}
+
+\begin{figure}[hbt!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{figuras/fase5_2.png}
+  \caption{Vista inicial de Data Studio con los datos conectados.}
+\end{figure}
+
+\begin{notebox}
+Para obtener actualización continua en Data Studio, configure el intervalo de refresco automático del informe en la opción \emph{Manage added data sources} $\rightarrow$ \emph{Refresh fields}.
+\end{notebox}
+
+\newpage
+
+% ═════════════════════════════════════════════════════════════════════════════
+\section{Resumen}
+
+La siguiente tabla resume la cadena de servicios y la función que cumple cada uno dentro del pipeline implementado:
+
+\vspace{8pt}
+\begin{center}
+\begin{tabular}{@{}clll@{}}
+  \toprule
+  \textbf{Etapa} & \textbf{Servicio GCP} & \textbf{Rol en el pipeline} & \textbf{Recurso creado} \\
+  \midrule
+  1 & Pub/Sub        & Mensajería asíncrona           & \texttt{registros} / \texttt{registros-sub} \\
+  2 & Cloud Run      & Webhook receptor HTTP           & \texttt{webhookpubsub} \\
+  3 & BigQuery       & Almacenamiento analítico        & \texttt{DatosRealTime.DatosTR} \\
+  4 & Dataflow       & Pipeline ETL en streaming       & Job \texttt{transferBigQuery} \\
+  5 & Data Studio  & Visualización y dashboards      & Informe conectado a BQ \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{16pt}
+
+\begin{tcolorbox}[colback=lightgray, colframe=accent, title=Flujo de datos (resumen)]
+\centering\small\ttfamily
+Fuente externa (HTTPS POST)\\
+$\downarrow$\\
+Cloud Run — Webhook (\texttt{webhookpubsub})\\
+$\downarrow$\\
+Pub/Sub Tópico (\texttt{registros})\\
+$\downarrow$\\
+Dataflow — Plantilla Pub/Sub to BigQuery\\
+$\downarrow$\\
+BigQuery — Tabla \texttt{DatosTR}\\
+$\downarrow$\\
+Data Studio — Dashboard en tiempo real
+\end{tcolorbox}
+
+\end{document}
