@@ -1,0 +1,9 @@
+[
+  {"name": "id",          "type": "STRING",    "mode": "NULLABLE"},
+  {"name": "timestamp",   "type": "TIMESTAMP", "mode": "NULLABLE"},
+  {"name": "nombre",      "type": "STRING",    "mode": "NULLABLE"},
+  {"name": "genero",      "type": "STRING",    "mode": "NULLABLE"},
+  {"name": "producto",    "type": "STRING",    "mode": "NULLABLE"},
+  {"name": "forma_pago",  "type": "STRING",    "mode": "NULLABLE"},
+  {"name": "monto",       "type": "FLOAT",     "mode": "NULLABLE"}
+]
